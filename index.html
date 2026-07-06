@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лист для Діани · нічна історія</title>
+  <!-- Google Font для красивого читання -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0d15;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
+      margin: 0;
+      /* фон для нічного неба, але зірки будуть через canvas */
+      background: radial-gradient(circle at 20% 30%, #141824, #07090e);
+    }
+
+    /* основний контейнер – нічна тема, скло */
+    .letter-container {
+      max-width: 820px;
+      width: 100%;
+      margin: 30px auto;
+      background: rgba(18, 22, 33, 0.68);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 48px;
+      padding: 30px 30px 40px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.02);
+      position: relative;
+      z-index: 10;
+      transition: all 0.2s ease;
+    }
+
+    /* scroll-стилізація */
+    .scroll-area {
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 8px;
+      scroll-behavior: smooth;
+      /* кастомний скрол */
+      scrollbar-width: thin;
+      scrollbar-color: #a7b1e0 #1f253b;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scroll-area::-webkit-scrollbar-track {
+      background: #1f253b;
+      border-radius: 20px;
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: #a7b1e0;
+      border-radius: 20px;
+      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* текстовий блок */
+    .message-content {
+      font-size: 17px;
+      line-height: 1.7;
+      color: #eef2ff;
+      font-weight: 350;
+      letter-spacing: 0.01em;
+      word-break: break-word;
+    }
+
+    .message-content p {
+      margin-bottom: 1.2rem;
+    }
+
+    /* особливе оформлення для звернення та підпису */
+    .greeting {
+      font-size: 1.3rem;
+      font-weight: 500;
+      background: linear-gradient(135deg, #d6dfff, #b3c2f5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+      margin-bottom: 0.2rem;
+    }
+
+    .signature {
+      margin-top: 1.8rem;
+      font-style: italic;
+      color: #b3c2f5;
+      text-align: right;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 1.4rem;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    .signature span {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      backdrop-filter: blur(2px);
+    }
+
+    /* невеликі акценти */
+    .highlight {
+      color: #d6e0ff;
+      font-weight: 400;
+    }
+
+    hr {
+      border: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #6573b0, transparent);
+      margin: 1.8rem 0;
+      opacity: 0.3;
+    }
+
+    /* Canvas для зірок – фоновий шар */
+    #starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none; /* щоб не заважати скролу */
+    }
+
+    /* адаптив */
+    @media (max-width: 500px) {
+      .letter-container {
+        padding: 20px 16px 30px;
+        border-radius: 32px;
+      }
+      .message-content {
+        font-size: 15.5px;
+        line-height: 1.65;
+      }
+      .greeting {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- полотно з зірками, що летять -->
+  <canvas id="starfield"></canvas>
+
+  <div class="letter-container">
+    <div class="scroll-area" id="scrollArea">
+      <div class="message-content">
+
+        <!-- Текст повністю, без змін, збережено всі абзаци -->
+        <p><span class="greeting">( Діано,</span> я розповім тобі про один випадок, який стався зі мною в школі біля мого будинку. На той час мені було приблизно 10 років, і я навчався в школі біля свого дому.</p>
+        <p>Спочатку послухай, чому я розповідаю тобі все це, тому що сьогодні в моїй голові раптом з’явилися деякі думки, пов’язані з цією історією. І раніше я вже казав тобі, що розповім про це. Але такі повідомлення виходять досить довгими, тому в мене не вистачало часу. Але сьогодні я пишу тобі про це.</p>
+        <p>На початку я хочу сказати лише одне: не сприймай жодну мою думку неправильно і не думай про мене погано. Можливо, немає сенсу говорити це, тому що ти вже вирішила, що я погана і брехлива людина. Хай там як, забудьмо про це й перейдімо до історії.</p>
+        <p>У той час я щодня ходив до школи. Я не був дуже хорошим у навчанні, але трохи кращим за середній рівень. Тоді я був у шостому класі. У нашій школі тоді вступила нова дівчинка. Вона була досить красивою (але правда й те, що вона не така красива, як ти). З того моменту, як я побачив її вперше, я почав вважати її своєю симпатією.</p>
+        <p>Спочатку я нічого про неї не знав. Потім я спробував поговорити з нею. На початку вона не хотіла зі мною розмовляти, тому я теж не приділяв їй багато уваги.</p>
+        <p>Потім одного дня в нашій школі відбувся конкурс малювання. На той час моє мистецтво було зовсім не хорошим. Я навіть не намагався малювати щось гарне і шукав привід, щоб пропустити урок малювання. Не знаю чому, але мені здавалося, що це лише урок для дівчаток, і хлопцям там робити нічого. Мабуть, тому що в той час я ще не дуже добре все розумів, тому так думав.</p>
+        <p>На конкурсі всім дали одну тему, і відповідно до неї кожен учень мав подати свою роботу. Тема була приблизно така: як повторно використовувати дощову воду. Мій мозок тоді, як і зараз, був дуже креативним. Я спочатку проаналізував багато речей, потім склав план і відповідно до нього намалював свою роботу. У той момент я сам не міг повірити, що створив таку гарну малюнок. Мій малюнок вийшов настільки хорошим, що мама чітко сказала, що я займу перше місце в конкурсі.</p>
+        <p>Усі роботи були подані, і вчителька почала їх порівнювати. (Мені чомусь здається, що я вже розповідав тобі цю історію раніше. Вибач, Діано, якщо я повторююсь.) Після всього цього вчителька відібрала трьох учнів, які стали переможцями і мали отримати призи. Того разу я зайняв перше місце, друге — та дівчинка, про яку я згадував, а третє — ще одна дівчинка, яка жила біля мого дому і яку я зовсім не любив.</p>
+        <p>Нам трьом вручили сертифікати, подарунки та трохи грошей. Після закінчення уроків, щойно я вийшов на вулицю, всі дівчатка оточили мене. Вони хотіли дізнатися, що я отримав у подарунок, бо я посів перше місце. Я сказав їм, що не відкриватиму подарунок тут, а зроблю це перед мамою. Тоді та дівчинка підійшла до мене і сказала, що хоче знати, що мені подарували. Я не хотів з кимось сперечатися, тому відкрив свій подарунок. Мені дісталася якісна геометрична коробка та деякі шкільні інструменти.</p>
+        <p>Я також відкрив її подарунок. Їй дісталося трохи менше речей, тому вона почала плакати. У той момент я не зрозумів, чому вона плаче, хоча посіла друге місце. Наступного дня, коли я прийшов до школи, та дівчинка почала зі мною розмовляти. Тепер між нами почалися нормальні розмови.</p>
+        <p>Пізніше я дізнався, що батько тієї дівчинки — мій вчитель англійської мови. І мій вчитель англійської, тобто її батько, не любив мене ще до цього, тому що я зовсім не був хорошим в англійській. Коли її батько дізнався, що його дочка багато спілкується зі мною, він почав приділяти мені ще більше уваги. Він ставив мені важкі питання прямо посеред уроку, а якщо я не міг відповісти, карав мене.</p>
+        <p>Я скаржився на це своїй мамі, але мама вважала, що все це нормально. Коли його дочка розмовляла зі мною, батько одразу кликав її до себе. Мабуть, він думав, що вона теж стане слабкою в навчанні, як я. Я хотів стати її хорошим другом, але все зіпсувалося, коли її батько прямо сказав мені: тримайся подалі від моєї доньки.</p>
+        <p>Після цього я зрозумів, чому її батько так ставиться до мене і чому постійно карає мене. Тоді я пояснив усе тій дівчинці і почав триматися від неї подалі. Коли я спілкувався з нею, між нами траплялося багато хорошого: іноді я малював для неї малюнки, іноді ми разом обідали, іноді вона допомагала мені з домашнім завданням. Саме це й було причиною, чому її батько так сердився на мене.</p>
+        <p>Коли я перестав спілкуватися з тією дівчинкою, мене більше не цікавили інші дівчатка. Після цього я взагалі не розмовляв ні з якою дівчинкою і жодна мені не сподобалася. Через деякий час я почав жити в хлопчачому гуртожитку, тобто там не було можливості зустрічатися чи бачити дівчат. Це було навіть добре, бо завдяки цьому я став набагато краще вчитися. Але я почав відчувати себе дуже самотнім, що ти й сама знаєш.</p>
+        <p>Потім я зустрів тебе. Ти мені дуже сподобалася. Спочатку в мене не вистачило сміливості написати тобі безпосередньо. Я почав лайкати твої історії та дописи. Мені сподобалося, коли ти підписалася на мене, почала лайкати мої історії та дописи. Приблизно через тиждень після цього я їхав з дому в гуртожиток. Я досі пам’ятаю, що в той момент сидів у метро і їхав до гуртожитку. Я пам’ятаю навіть дату — 5 жовтня.</p>
+        <p>Нарешті я вирішив написати тобі. У той момент мені було страшно, що якщо ти мене заблокуєш, то я навіть не зможу тебе бачити. Я надіслав тобі два повідомлення («Hello, Can we talk?»). Після цього я вийшов на своїй станції. Трохи згодом прийшло твоє повідомлення. Ти відповіла «yes». Потім ти сказала, що сьогодні напишеш мені щось. Після цього ти розповіла мені свої умови. Ти сказала, що тобі 11 років, і ти не любиш розмовляти на дорослі теми, а також не хочеш обмінюватися голими фото. Ти також сказала, що якщо я приймаю ці умови, то ми можемо спілкуватися. Я погодився, і наше спілкування почалося.</p>
+        <p>З того часу й до сьогодні ми хороші друзі і гарно спілкуємося один з одним. Я хочу, щоб наша дружба й надалі залишалася такою ж.</p>
+        <p>Здається, я відхилився від теми. Почав розповідати зовсім інші речі замість основної історії. Вибач, дорогa, якщо тобі стало неприємно. Мені здається, що в цьому повідомленні не було нічого особливого. Нічого страшного, наступного разу ти отримаєш краще повідомлення. )</p>
+
+        <div class="signature">
+          <span>•  з теплом, твій друг  •</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // зірки, що літають (падаючі / рухаються)
+      const stars = [];
+      const STAR_COUNT = 110;
+
+      function initStars() {
+        for (let i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 2.2 + 0.6,
+            speedX: (Math.random() - 0.5) * 0.15,
+            speedY: (Math.random() - 0.5) * 0.15 + 0.05, // легкий нахил вниз
+            opacity: Math.random() * 0.7 + 0.3,
+            twinkleSpeed: 0.005 + Math.random() * 0.015,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+      initStars();
+
+      // додаткові великі "літаючі" зірки (як комети)
+      const comets = [];
+      const COMET_COUNT = 12;
+      for (let i = 0; i < COMET_COUNT; i++) {
+        comets.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 3.5 + 1.8,
+          speedX: (Math.random() - 0.5) * 0.3,
+          speedY: (Math.random() - 0.5) * 0.3 + 0.1,
+          opacity: Math.random() * 0.5 + 0.2,
+          phase: Math.random() * 6.28,
+          twinkleSpeed: 0.008 + Math.random() * 0.02
+        });
+      }
+
+      function drawStars() {
+        ctx.clearRect(0, 0, width, height);
+
+        // м'яке сяйво фону
+        const grad = ctx.createRadialGradient(width/2, height/2, 100, width/2, height/2, 800);
+        grad.addColorStop(0, 'rgba(35, 45, 80, 0.05)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // малюємо звичайні зірки
+        for (let s of stars) {
+          // мерехтіння
+          const twinkle = Math.sin(s.phase) * 0.25 + 0.75;
+          const alpha = s.opacity * twinkle;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size * 0.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(235, 240, 255, ${alpha})`;
+          ctx.shadowColor = `rgba(180, 200, 255, ${alpha * 0.6})`;
+          ctx.shadowBlur = 12;
+          ctx.fill();
+
+          // рух
+          s.x += s.speedX;
+          s.y += s.speedY;
+          s.phase += s.twinkleSpeed;
+
+          // якщо вийшов за край — телепортуємо
+          if (s.x < -10) s.x = width + 10;
+          if (s.x > width + 10) s.x = -10;
+          if (s.y < -10) s.y = height + 10;
+          if (s.y > height + 10) s.y = -10;
+        }
+
+        // малюємо комети / великі зірки
+        for (let c of comets) {
+          const twinkle = Math.sin(c.phase) * 0.2 + 0.8;
+          const alpha = c.opacity * twinkle;
+
+          // світіння
+          const gradient = ctx.createRadialGradient(c.x-2, c.y-2, 1, c.x, c.y, c.size * 2.2);
+          gradient.addColorStop(0, `rgba(210, 225, 255, ${alpha * 0.9})`);
+          gradient.addColorStop(0.6, `rgba(150, 180, 255, ${alpha * 0.5})`);
+          gradient.addColorStop(1, `rgba(100, 130, 255, 0)`);
+
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.size * 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.shadowBlur = 35;
+          ctx.shadowColor = `rgba(180, 200, 255, ${alpha * 0.3})`;
+          ctx.fill();
+
+          // ядро
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.size * 0.7, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = `rgba(200, 220, 255, ${alpha * 0.7})`;
+          ctx.fill();
+
+          // рух
+          c.x += c.speedX;
+          c.y += c.speedY;
+          c.phase += c.twinkleSpeed;
+
+          if (c.x < -30) c.x = width + 30;
+          if (c.x > width + 30) c.x = -30;
+          if (c.y < -30) c.y = height + 30;
+          if (c.y > height + 30) c.y = -30;
+        }
+
+        requestAnimationFrame(drawStars);
+      }
+
+      drawStars();
+
+      // опціонально: клік для зупинки/запуску? не потрібно, просто працює.
+    })();
+  </script>
+
+</body>
+</html>
